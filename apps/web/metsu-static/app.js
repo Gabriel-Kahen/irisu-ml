@@ -1,14 +1,14 @@
 import {BrowserGame} from "./exact-runtime.js?v=metsu-20261103d";
 import {
-  activatedTrailAlphas, colorFor, hasActivatedTrail,
+  activatedTrailAlphas, bonusColorIntervalMs, colorFor, hasActivatedTrail,
 } from "./colors.mjs?v=metsu-20261103d";
 import {
   clampReplayScrubFrame, parseReplay, REPLAY_TICK_MS,
 } from "./replay.mjs?v=metsu-20261103d";
 import {RestartGate} from "./restart-gate.mjs?v=metsu-20261103d";
-import {drawMetsuWalls, isExBody} from "./presentation.mjs?v=metsu-20261103d";
-import mediaConfig from "./media-config.mjs?v=1";
-import {createPresentationMedia} from "./presentation-media.mjs?v=1";
+import {drawMetsuWalls, isExBody} from "./presentation.mjs?v=media-2";
+import mediaConfig from "./media-config.mjs?v=2";
+import {createPresentationMedia} from "./presentation-media.mjs?v=2";
 
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
@@ -56,6 +56,7 @@ const pendingScores = [];
 const scorePopups = [];
 const clearBursts = [];
 const media = createPresentationMedia(mediaConfig, import.meta.url);
+media.bindMute($("#muteAudio"));
 const soundtrack = media.soundtrack ?? {start() {}, update() {}};
 
 const restartGate = new RestartGate((pending) => {
@@ -307,7 +308,9 @@ function drawBody(body, now) {
         activatedTrailAlphas[alphaOffset + index] * .4);
     });
   }
-  fillBody(body, size, color, body,
+  const spriteBody = body.kind === "bonus" ?
+    {...body, color: Math.floor(now / bonusColorIntervalMs) % 5} : body;
+  fillBody(spriteBody, size, color, body,
     body.lifecycle === "scripted_falling" ? .88 : 1, true);
   if (isExBody(body)) {
     ctx.save();
@@ -333,7 +336,7 @@ function drawBody(body, now) {
 function drawBackdrop() {
   ctx.fillStyle = "#0c1517";
   ctx.fillRect(0, 0, 640, 480);
-  media.backdrop(ctx, snapshot?.terminal_reason);
+  media.backdrop(ctx, snapshot?.terminal_reason, snapshot?.observation.score);
 }
 
 function outlinedText(text, x, y, size, align = "left") {
@@ -426,7 +429,7 @@ function drawScorePopups(now) {
 }
 
 function drawWalls(state) {
-  drawMetsuWalls(ctx, state.field);
+  drawMetsuWalls(ctx, state.field, (side, rect) => media.wall(ctx, side, rect));
 }
 
 function interpolatedBodies(now) {

@@ -52,7 +52,15 @@ deploys; building a local branch does not publish it.
 Touch taps fire weak shots; desktop players can right-click or press `S` for a
 strong shot.
 
-## Optional presentation assets
+## Presentation assets
+
+Normal and Metsu ship separate sets of original game art and audio with
+permission. The media comes from
+[`reversemas/irisu-ml` at `6bf9610`](https://github.com/reversemas/irisu-ml/tree/6bf961030d8a59b953d5064f022e07ff66e7f753/apps/web/static).
+Background PNGs composite the original portrait and backdrop layers, and
+Normal's circle and triangle PNGs convert the original color keys to alpha.
+The web renderer selects images from observed state and draws in the existing
+coordinate system. Original-game sounds and music play as local media.
 
 Put web-ready assets you have permission to publish in `static/media/` for
 Normal or `metsu-static/media/` for Metsu. Edit `media-config.mjs` next to
@@ -86,13 +94,15 @@ export default {
 Backgrounds fill the 640×480 canvas. Sprite keys can specify `kind:shape`,
 `kind:shape:color`, or `kind:shape:color:lifecycle`. The renderer selects the
 most specific loaded sprite and draws it at the body's existing pose and size.
+Use `kind:shape:color@size` for size-specific sprites. A background can be a
+path or a list of `[minimumScore, path]` pairs in ascending order.
 Missing images use the built-in drawing. Sound keys use live simulator event
 names. Backgrounds and music also accept `level_completed` for the ending.
-With `music.play` set, the client loops the local gameplay track and can play
-the optional ending track once. Normal otherwise uses its existing Spotify
-soundtrack. The static builds include each mode's own media files.
+With `music.play` set, the client loops one track or cycles a list and can
+play the optional ending track once. Use the header's mute button to turn off
+local audio. The static builds include each mode's own media files.
 
-## Spotify soundtrack
+## Normal Spotify fallback
 
 A compact 80-pixel Spotify player is centered directly below the game. The first three original
 soundtrack songs play in album order and repeat automatically, starting with a random

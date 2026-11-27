@@ -1,14 +1,14 @@
 import {BrowserGame} from "./exact-runtime.js?v=20261006e";
 import {
-  activatedTrailAlphas, colorFor, hasActivatedTrail,
+  activatedTrailAlphas, bonusColorIntervalMs, colorFor, hasActivatedTrail,
 } from "./colors.mjs?v=20260824c";
 import {
   clampReplayScrubFrame, parseReplay, REPLAY_TICK_MS,
 } from "./replay.mjs?v=20261006e";
 import {RestartGate} from "./restart-gate.mjs?v=20261006e";
 import {createSoundtrack} from "./music.mjs?v=20261006e";
-import mediaConfig from "./media-config.mjs?v=1";
-import {createPresentationMedia} from "./presentation-media.mjs?v=1";
+import mediaConfig from "./media-config.mjs?v=2";
+import {createPresentationMedia} from "./presentation-media.mjs?v=2";
 
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
@@ -51,6 +51,7 @@ const pendingScores = [];
 const scorePopups = [];
 const media = createPresentationMedia(mediaConfig, import.meta.url);
 if (media.soundtrack) $(".soundtrack").remove();
+media.bindMute($("#muteAudio"));
 const soundtrack = media.soundtrack ?? createSoundtrack(document, window);
 
 const restartGate = new RestartGate((pending) => {
@@ -271,7 +272,9 @@ function drawBody(body, now) {
         activatedTrailAlphas[alphaOffset + index]);
     });
   }
-  fillBody(body, size, color, body,
+  const spriteBody = body.kind === "bonus" ?
+    {...body, color: Math.floor(now / bonusColorIntervalMs) % 5} : body;
+  fillBody(spriteBody, size, color, body,
     body.lifecycle === "scripted_falling" ? .62 : 1);
   // v2.03 renders rotten pieces with their normal color and shape. The small
   // gray squares in reference footage are projectiles, not dead blocks.
@@ -280,7 +283,7 @@ function drawBody(body, now) {
 function drawBackdrop() {
   ctx.fillStyle = "#0c1517";
   ctx.fillRect(0, 0, 640, 480);
-  media.backdrop(ctx, snapshot?.terminal_reason);
+  media.backdrop(ctx, snapshot?.terminal_reason, snapshot?.observation.score);
 }
 
 function outlinedText(text, x, y, size, align = "left") {

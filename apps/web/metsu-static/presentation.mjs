@@ -20,12 +20,15 @@ export function metsuWallRects(field) {
   ];
 }
 
-export function drawMetsuWalls(ctx, field) {
-  ctx.fillStyle = "#f3f3ef";
-  for (const rect of metsuWallRects(field)) {
+export function drawMetsuWalls(ctx, field, drawTexture) {
+  const sides = ["left", "right", "bottom", "top"];
+  for (const [index, rect] of metsuWallRects(field).entries()) {
+    if (drawTexture?.(sides[index], rect)) continue;
+    ctx.fillStyle = "#f3f3ef";
     ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    if (index < 2) {
+      ctx.fillStyle = "#cad0cd55";
+      ctx.fillRect(rect.x, rect.y, 3, rect.height);
+    }
   }
-  ctx.fillStyle = "#cad0cd55";
-  ctx.fillRect(field.x, field.y, 3, field.height);
-  ctx.fillRect(field.x + field.width + 8, field.y, 3, field.height);
 }
