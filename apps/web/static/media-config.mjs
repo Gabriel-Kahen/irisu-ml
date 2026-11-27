@@ -14,7 +14,6 @@ export default {
     level_completed: "./media/result-20000.png",
   },
   sprites,
-  cursor: "./media/pointer.png",
   sounds: {
     activated: "./media/cursor3.wav",
     cleared: "./media/puu89.wav",

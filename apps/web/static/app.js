@@ -7,8 +7,8 @@ import {
 } from "./replay.mjs?v=20261006e";
 import {RestartGate} from "./restart-gate.mjs?v=20261006e";
 import {createSoundtrack} from "./music.mjs?v=20261006e";
-import mediaConfig from "./media-config.mjs?v=2";
-import {createPresentationMedia} from "./presentation-media.mjs?v=2";
+import mediaConfig from "./media-config.mjs?v=3";
+import {createPresentationMedia} from "./presentation-media.mjs?v=3";
 
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
@@ -397,7 +397,7 @@ function draw(now) {
     drawScorePopups(now);
     drawHud(state);
   }
-  if (aim.visible && !media.cursor(ctx, aim.x, aim.y)) {
+  if (aim.visible) {
     ctx.save();
     ctx.strokeStyle = "#ece8dd";
     ctx.lineWidth = 1;

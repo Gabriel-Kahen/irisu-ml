@@ -16,7 +16,6 @@ export function createPresentationMedia(config, base) {
   }
   for (const path of Object.values(config.sprites ?? {})) loadImage(path);
   for (const path of Object.values(config.walls ?? {})) loadImage(path);
-  loadImage(config.cursor);
   for (const [event, path] of Object.entries(config.sounds ?? {})) {
     sounds.set(event, new Audio(url(path)));
   }
@@ -53,12 +52,6 @@ export function createPresentationMedia(config, base) {
       const image = imageFor(config.walls?.[side]);
       if (!image) return false;
       ctx.drawImage(image, rect.x, rect.y, rect.width, Math.min(rect.height, image.naturalHeight));
-      return true;
-    },
-    cursor(ctx, x, y) {
-      const image = imageFor(config.cursor);
-      if (!image) return false;
-      ctx.drawImage(image, x - image.naturalWidth / 2, y - image.naturalHeight / 2);
       return true;
     },
     sound(event) {

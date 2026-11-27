@@ -78,7 +78,6 @@ export default {
     "piece:circle": "./media/circle.png",
     "projectile:box": "./media/projectile.png",
   },
-  cursor: "./media/cursor.png",
   sounds: {
     shot_fired: "./media/shot.wav",
     projectile_hit: "./media/hit.wav",

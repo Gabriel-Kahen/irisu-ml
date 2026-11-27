@@ -21,7 +21,6 @@ export default {
     right: "./media/field_r.png",
     bottom: "./media/field_b.png",
   },
-  cursor: "./media/pointer.png",
   sounds: {
     activated: "./media/cursor3.wav",
     cleared: "./media/buble03.wav",
