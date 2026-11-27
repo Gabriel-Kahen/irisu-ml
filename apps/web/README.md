@@ -1,6 +1,6 @@
 # Playable web app
 
-This asset-free browser client renders the real headless simulator at 50 Hz.
+This browser client renders the real headless simulator at 50 Hz.
 Its open-bottom U-shaped well follows the measured v2.03 mode-0 geometry.
 
 ## Modes and site routes
@@ -51,6 +51,46 @@ deploys; building a local branch does not publish it.
 
 Touch taps fire weak shots; desktop players can right-click or press `S` for a
 strong shot.
+
+## Optional presentation assets
+
+Put web-ready assets you have permission to publish in `static/media/` for
+Normal or `metsu-static/media/` for Metsu. Edit `media-config.mjs` next to
+the corresponding `app.js`. Paths are relative to that client's directory.
+Every entry is optional. For example:
+
+```js
+export default {
+  backgrounds: {
+    play: "./media/board.png",
+    game_over: "./media/result.png",
+  },
+  sprites: {
+    "piece:box:0": "./media/first-color-square.png",
+    "piece:circle": "./media/circle.png",
+    "projectile:box": "./media/projectile.png",
+  },
+  cursor: "./media/cursor.png",
+  sounds: {
+    shot_fired: "./media/shot.wav",
+    projectile_hit: "./media/hit.wav",
+    cleared: "./media/clear.wav",
+  },
+  music: {
+    play: "./media/play.mp3",
+    game_over: "./media/result.mp3",
+  },
+};
+```
+
+Backgrounds fill the 640×480 canvas. Sprite keys can specify `kind:shape`,
+`kind:shape:color`, or `kind:shape:color:lifecycle`. The renderer selects the
+most specific loaded sprite and draws it at the body's existing pose and size.
+Missing images use the built-in drawing. Sound keys use live simulator event
+names. Backgrounds and music also accept `level_completed` for the ending.
+With `music.play` set, the client loops the local gameplay track and can play
+the optional ending track once. Normal otherwise uses its existing Spotify
+soundtrack. The static builds include each mode's own media files.
 
 ## Spotify soundtrack
 

@@ -23,6 +23,7 @@ mkdir -p "$(dirname -- "$output")"
 stage=$(mktemp -d "${output}.stage.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 cp -a "$static/." "$stage/"
+cp "$normal/presentation-media.mjs" "$stage/"
 cp -a "$runtime" "$stage/exact-runtime"
 python3 - "$runtime/metsu-runtime.json" "$stage/mode-identity.js" <<'PY'
 import json,sys

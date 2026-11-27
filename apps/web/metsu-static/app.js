@@ -7,6 +7,8 @@ import {
 } from "./replay.mjs?v=metsu-20261103d";
 import {RestartGate} from "./restart-gate.mjs?v=metsu-20261103d";
 import {drawMetsuWalls, isExBody} from "./presentation.mjs?v=metsu-20261103d";
+import mediaConfig from "./media-config.mjs?v=1";
+import {createPresentationMedia} from "./presentation-media.mjs?v=1";
 
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
@@ -53,7 +55,8 @@ const bodyPositions = new Map();
 const pendingScores = [];
 const scorePopups = [];
 const clearBursts = [];
-const soundtrack = {start() {}, update() {}};
+const media = createPresentationMedia(mediaConfig, import.meta.url);
+const soundtrack = media.soundtrack ?? {start() {}, update() {}};
 
 const restartGate = new RestartGate((pending) => {
   if (ui.runtimeLoading) ui.runtimeLoading.hidden = !pending;
@@ -255,6 +258,10 @@ function fillBody(body, size, color, pose, alpha = 1, detailed = false) {
   ctx.translate(pose.x, pose.y);
   ctx.rotate(pose.angle || 0);
   ctx.globalAlpha = alpha;
+  if (media.body(ctx, body, size)) {
+    ctx.restore();
+    return;
+  }
   bodyPath(body, size);
   ctx.fillStyle = color;
   if (detailed) {
@@ -326,6 +333,7 @@ function drawBody(body, now) {
 function drawBackdrop() {
   ctx.fillStyle = "#0c1517";
   ctx.fillRect(0, 0, 640, 480);
+  media.backdrop(ctx, snapshot?.terminal_reason);
 }
 
 function outlinedText(text, x, y, size, align = "left") {
@@ -454,7 +462,7 @@ function draw(now) {
     drawScorePopups(now);
     drawHud(state);
   }
-  if (aim.visible) {
+  if (aim.visible && !media.cursor(ctx, aim.x, aim.y)) {
     ctx.save();
     ctx.strokeStyle = "#f6edcebb";
     ctx.lineWidth = 1;
@@ -474,6 +482,7 @@ function processEvents(events) {
   for (const event of events) {
     if (event.sequence <= lastEvent) continue;
     lastEvent = event.sequence;
+    media.sound(event.kind_name);
     if (event.kind_name === "cleared" && !reducedMotion.matches) {
       const position = bodyPositions.get(event.a);
       if (position) {

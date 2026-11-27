@@ -7,6 +7,8 @@ import {
 } from "./replay.mjs?v=20261006e";
 import {RestartGate} from "./restart-gate.mjs?v=20261006e";
 import {createSoundtrack} from "./music.mjs?v=20261006e";
+import mediaConfig from "./media-config.mjs?v=1";
+import {createPresentationMedia} from "./presentation-media.mjs?v=1";
 
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
@@ -47,7 +49,9 @@ const bodyTrails = new Map();
 const bodyPositions = new Map();
 const pendingScores = [];
 const scorePopups = [];
-const soundtrack = createSoundtrack(document, window);
+const media = createPresentationMedia(mediaConfig, import.meta.url);
+if (media.soundtrack) $(".soundtrack").remove();
+const soundtrack = media.soundtrack ?? createSoundtrack(document, window);
 
 const restartGate = new RestartGate((pending) => {
   if (ui.runtimeLoading) ui.runtimeLoading.hidden = !pending;
@@ -248,9 +252,11 @@ function fillBody(body, size, color, pose, alpha = 1) {
   ctx.translate(pose.x, pose.y);
   ctx.rotate(pose.angle || 0);
   ctx.globalAlpha = alpha;
-  bodyPath(body, size);
-  ctx.fillStyle = color;
-  ctx.fill();
+  if (!media.body(ctx, body, size)) {
+    bodyPath(body, size);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -274,6 +280,7 @@ function drawBody(body, now) {
 function drawBackdrop() {
   ctx.fillStyle = "#0c1517";
   ctx.fillRect(0, 0, 640, 480);
+  media.backdrop(ctx, snapshot?.terminal_reason);
 }
 
 function outlinedText(text, x, y, size, align = "left") {
@@ -387,7 +394,7 @@ function draw(now) {
     drawScorePopups(now);
     drawHud(state);
   }
-  if (aim.visible) {
+  if (aim.visible && !media.cursor(ctx, aim.x, aim.y)) {
     ctx.save();
     ctx.strokeStyle = "#ece8dd";
     ctx.lineWidth = 1;
@@ -407,6 +414,7 @@ function processEvents(events) {
   for (const event of events) {
     if (event.sequence <= lastEvent) continue;
     lastEvent = event.sequence;
+    media.sound(event.kind_name);
     if (event.kind_name === "score_changed" && event.value > 0) {
       pendingScores.push(event);
     } else if (event.kind_name === "cleared" &&

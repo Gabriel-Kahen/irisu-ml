@@ -44,6 +44,11 @@ test("combined site serves normal at root and alias with a separate Metsu entry"
     assert.doesNotMatch(metsu, /<base /);
     assert.equal(readFileSync(path.join(site, "exact-runtime/normal-worker"), "utf8"), "unchanged normal bytes");
     assert.equal(JSON.parse(readFileSync(path.join(site, "metsu/exact-runtime/metsu-runtime.json"))).mode, 1);
+    const presentation = readFileSync(path.join(site, "presentation-media.mjs"), "utf8");
+    assert.equal(readFileSync(path.join(site, "metsu/presentation-media.mjs"), "utf8"), presentation);
+    for (const client of ["", "metsu"]) {
+      assert.match(readFileSync(path.join(site, client, "media-config.mjs"), "utf8"), /export default/);
+    }
     assert.equal(existsSync(path.join(site, "normal/exact-runtime")), false);
     assert.equal(readFileSync(path.join(site, "CNAME"), "utf8").trim(), "irisu.online");
     // Resolve both menu links and normal assets from root and project-path hosts.
